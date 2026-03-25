@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('partials/head') %>
+  <title>Chatroom — Bidders Nest</title>
+</head>
+<body style="margin-top:70px;">
+  <div class="bg-orbs"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+  <div class="page-wrap">
+    <%- include('partials/navbar') %>
+
+    <main class="container-fluid px-4 py-4" style="max-width:900px;">
+      <div class="section-header mb-3">
+        <div class="section-title"><i class="fas fa-comments me-2"></i><span>Chatroom</span></div>
+        <a href="/home" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
+      </div>
+
+      <div class="card chat-layout">
+        <!-- Header -->
+        <div style="padding:14px 20px;border-bottom:1px solid var(--glass-border);display:flex;align-items:center;gap:10px;">
+          <div style="width:10px;height:10px;background:var(--success);border-radius:50%;animation:pulse-dot 1.5s infinite;"></div>
+          <span style="font-weight:700;">Community Chat</span>
+          <span style="font-size:0.8rem;color:var(--text-3);margin-left:auto;">Logged in as <strong style="color:var(--accent-light);"><%= handle %></strong></span>
+        </div>
+
+        <!-- Messages -->
+        <div class="chat-messages-area" id="chatMessages">
+          <% messages.forEach(function(msg) { %>
+            <div class="chat-bubble <%= msg.username === handle ? 'own' : '' %>">
+              <% if (msg.username !== handle) { %>
+                <div class="bubble-handle"><%= msg.username %></div>
+              <% } %>
+              <div class="bubble-text"><%= msg.message %></div>
+              <% if (msg.time) { %>
+                <div class="bubble-time"><%= new Date(msg.time).toLocaleTimeString() %></div>
+              <% } %>
+            </div>
+          <% }); %>
+        </div>
+
+        <!-- Typing indicator -->
+        <div class="typing-indicator" id="typingIndicator" style="display:none;"></div>
+
+        <!-- Input -->
+        <div class="chat-input-row">
+          <input type="text" id="chatInput" class="chat-input" placeholder="Type a message..." maxlength="500" autocomplete="off">
+          <button id="sendBtn" class="btn btn-primary" style="padding:11px 20px;">
+            <i class="fas fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <footer>&copy; 2026 Bidders Nest</footer>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/scripts/main.js"></script>
+  <script src="/scripts/realtime.js"></script>
+  <script>
+  (function() {
+    var socket = io();
+    var handle = '<%= handle %>';
+    var msgArea = document.getElementById('chatMessages');
+    var input = document.getElementById('chatInput');
+    var typingEl = document.getElementById('typingIndicator');
+    var typingTimer;
+
+    // Scroll to bottom
+    function scrollBottom() { msgArea.scrollTop = msgArea.scrollHeight; }
+    scrollBottom();
+
+    function addBubble(data, own) {
+      var div = document.createElement('div');
+      div.className = 'chat-bubble' + (own ? ' own' : '');
+      var time = data.time ? new Date(data.time).toLocaleTimeString() : new Date().toLocaleTimeString();
+      div.innerHTML = (!own ? '<div class="bubble-handle">' + escapeHtml(data.handle) + '</div>' : '') +
+        '<div class="bubble-text">' + escapeHtml(data.message) + '</div>' +
+        '<div class="bubble-time">' + time + '</div>';
+      msgArea.appendChild(div);
+      scrollBottom();
+    }
+
+    function escapeHtml(s) {
+      var d = document.createElement('div');
+      d.appendChild(document.createTextNode(s));
+      return d.innerHTML;
+    }
+
+    // Send message
+    function sendMessage() {
+      var msg = input.value.trim();
+      if (!msg) return;
+      socket.emit('chat', { handle: handle, message: msg });
+      input.value = '';
+      input.focus();
+    }
+
+    document.getElementById('sendBtn').addEventListener('click', sendMessage);
+    input.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    });
+
+    // Typing indicator
+    input.addEventListener('input', function() {
+      socket.emit('typing', handle + ' is typing...');
+      clearTimeout(typingTimer);
+      typingTimer = setTimeout(function() { socket.emit('typing', ''); }, 1500);
+    });
+
+    // Receive messages
+    socket.on('chat', function(data) {
+      if (data.handle !== handle) {
+        addBubble(data, false);
+        showToast && showToast(data.handle + ': ' + data.message.slice(0, 40) + (data.message.length > 40 ? '...' : ''), 'info', 3000);
+      }
+    });
+
+    socket.on('typing', function(data) {
+      if (data) {
+        typingEl.textContent = data;
+        typingEl.style.display = 'block';
+      } else {
+        typingEl.style.display = 'none';
+      }
+    });
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('partials/head') %>
+  <title>My Bids — Bidders Nest</title>
+</head>
+<body style="margin-top:70px;">
+  <div class="bg-orbs"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+  <div class="page-wrap">
+    <%- include('partials/navbar') %>
+
+    <main class="container-fluid px-4 py-4">
+      <div class="section-header mb-4">
+        <div class="section-title"><i class="fas fa-hand-paper me-2"></i>My <span>Bids</span></div>
+        <a href="/home" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
+      </div>
+
+      <% if (!items || items.length === 0) { %>
+        <div class="empty-state">
+          <div class="empty-icon">📈</div>
+          <div class="empty-title">No bids yet</div>
+          <div class="empty-desc">Explore live auctions and start bidding to see your activity here.</div>
+          <a href="/home" class="btn btn-primary"><i class="fas fa-search me-2"></i>Find Auctions</a>
+        </div>
+      <% } else { %>
+        <div class="row g-4">
+          <% items.forEach(function(item) {
+            var isFinished = item.status === 'FINISHED';
+            var isWinning = item.currentBidder && item.currentBidder.contact === currentUser.email;
+            var isWon = isFinished && isWinning;
+          %>
+          <div class="col-md-6 col-lg-4">
+            <div class="card h-100" style="<%= isWon ? 'border-color:rgba(245,158,11,0.4) !important;' : '' %>">
+              <% if (isWon) { %>
+                <div style="background:linear-gradient(135deg,rgba(245,158,11,0.15),rgba(251,146,60,0.08));padding:10px 16px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:0.88rem;color:var(--gold);">
+                  <span>🏆</span> You won this auction!
+                </div>
+              <% } else if (!isFinished && isWinning) { %>
+                <div style="background:rgba(16,185,129,0.1);padding:10px 16px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:0.88rem;color:var(--success);">
+                  <span>✅</span> You're winning!
+                </div>
+              <% } else if (isFinished && !isWinning) { %>
+                <div style="background:rgba(100,100,100,0.1);padding:10px 16px;font-size:0.82rem;color:var(--text-3);">
+                  Auction ended
+                </div>
+              <% } %>
+
+              <div style="position:relative;overflow:hidden;max-height:150px;">
+                <img src="/image/<%= item.image %>" alt="<%= item.name %>"
+                  style="width:100%;height:150px;object-fit:cover;"
+                  onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 300 150%22><rect fill=%22%231a1a3e%22 width=%22300%22 height=%22150%22/><text x=%22150%22 y=%2275%22 fill=%22%23505070%22 font-size=%2240%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22>🔨</text></svg>'">
+                <span class="category-badge"><%= item.category %></span>
+              </div>
+
+              <div class="card-body" style="padding:16px;">
+                <h6 style="font-weight:800;margin-bottom:10px;"><%= item.name %></h6>
+                <div class="row g-2" style="font-size:0.82rem;">
+                  <div class="col-6">
+                    <div style="color:var(--text-3);">Current Bid</div>
+                    <div class="gold-text" style="font-weight:700;">Rs. <%= item.currentBid.toLocaleString() %></div>
+                  </div>
+                  <div class="col-6">
+                    <div style="color:var(--text-3);">Top Bidder</div>
+                    <div style="font-weight:700;color:<%= isWinning ? 'var(--success)' : 'var(--text-1)' %>;">
+                      <%= item.currentBidder.name || 'N/A' %>
+                    </div>
+                  </div>
+                </div>
+
+                <% if (isWon) { %>
+                  <div class="mt-3" style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.25);border-radius:8px;padding:10px;">
+                    <i class="fas fa-envelope me-1"></i> Contact seller: <strong><%= item.currentBidder.contact %></strong>
+                  </div>
+                <% } %>
+              </div>
+
+              <div class="card-footer">
+                <a href="/items/<%= item._id %>" class="btn btn-outline-primary w-100 btn-sm">
+                  <i class="fas fa-gavel me-1"></i><%= isFinished ? 'View Result' : 'Bid Again' %>
+                </a>
+              </div>
+            </div>
+          </div>
+          <% }); %>
+        </div>
+      <% } %>
+
+    </main>
+    <footer>&copy; 2026 Bidders Nest</footer>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/scripts/main.js"></script>
+  <script src="/scripts/realtime.js"></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('partials/head') %>
+  <title>Watchlist — Bidders Nest</title>
+</head>
+<body style="margin-top:70px;">
+  <div class="bg-orbs"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+  <div class="page-wrap">
+    <%- include('partials/navbar') %>
+
+    <main class="container-fluid px-4 py-4">
+      <div class="section-header mb-4">
+        <div class="section-title"><i class="fas fa-heart me-2" style="color:var(--danger);"></i><span>Watchlist</span></div>
+        <a href="/home" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
+      </div>
+
+      <% if (!items || items.length === 0) { %>
+        <div class="empty-state">
+          <div class="empty-icon">❤️</div>
+          <div class="empty-title">Your watchlist is empty</div>
+          <div class="empty-desc">Save auctions you're interested in — tap the heart icon on any auction card.</div>
+          <a href="/home" class="btn btn-primary">Explore Auctions</a>
+        </div>
+      <% } else { %>
+        <div class="row g-4">
+          <% items.forEach(function(item) {
+            var isFinished = item.status === 'FINISHED';
+          %>
+          <div class="col-sm-6 col-lg-4 col-xl-3">
+            <div class="card auction-card h-100">
+              <div style="position:relative;overflow:hidden;max-height:185px;">
+                <img class="card-img-top" src="/image/<%= item.image %>" alt="<%= item.name %>"
+                  onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 300 185%22><rect fill=%22%231a1a3e%22 width=%22300%22 height=%22185%22/><text x=%22150%22 y=%2292%22 fill=%22%23505070%22 font-size=%2240%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22>🔨</text></svg>'">
+                <div class="img-overlay"></div>
+                <span class="category-badge"><%= item.category %></span>
+                <% if (!isFinished) { %>
+                  <span class="live-badge"><div class="live-dot"></div>LIVE</span>
+                <% } else { %>
+                  <span class="live-badge" style="background:rgba(100,100,100,0.88);">ENDED</span>
+                <% } %>
+                <button class="watchlist-btn watchlist-toggle watched" data-auction-id="<%= item._id %>" title="Remove from watchlist">❤️</button>
+              </div>
+              <div class="card-body" style="padding:14px;">
+                <div class="auction-name"><%= item.name %></div>
+                <div class="auction-price">Rs. <%= item.currentBid.toLocaleString() %></div>
+                <div class="auction-meta mt-1"><i class="fas fa-users me-1"></i><%= item.participants.length %> bidders</div>
+                <% if (!isFinished) { %>
+                  <div id="wl-timer-<%= item._id %>" class="mt-2"></div>
+                <% } %>
+              </div>
+              <div class="card-footer">
+                <a href="/items/<%= item._id %>" class="btn btn-outline-primary w-100">
+                  <i class="fas fa-gavel me-1"></i><%= isFinished ? 'View Result' : 'Bid Now' %>
+                </a>
+              </div>
+            </div>
+          </div>
+          <% if (!isFinished) { %>
+          <script>startCountdown('wl-timer-<%= item._id %>', '<%= item.endOn %>', null);</script>
+          <% } %>
+          <% }); %>
+        </div>
+      <% } %>
+
+    </main>
+    <footer>&copy; 2026 Bidders Nest</footer>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/scripts/main.js"></script>
+  <script src="/scripts/realtime.js"></script>
+</body>
+</html>

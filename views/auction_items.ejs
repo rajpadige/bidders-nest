@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('partials/head') %>
+  <title>Start Auction — Bidders Nest</title>
+</head>
+<body style="margin-top:70px;">
+  <div class="bg-orbs"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+  <div class="page-wrap">
+    <%- include('partials/navbar') %>
+
+    <main class="container py-4" style="max-width:760px;">
+      <div class="section-header mb-4">
+        <div class="section-title"><i class="fas fa-gavel me-2"></i>Start an <span>Auction</span></div>
+        <a href="/home" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
+      </div>
+
+      <div class="card">
+        <div class="card-body" style="padding:28px;">
+          <form action="/startauction" method="POST" enctype="multipart/form-data">
+            <div class="row g-3">
+
+              <div class="col-12">
+                <label class="form-label">Item Name <span style="color:var(--danger);">*</span></label>
+                <input type="text" class="form-control" name="itemName" placeholder="e.g. Sony WH-1000XM5 Headphones" required maxlength="100">
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Category <span style="color:var(--danger);">*</span></label>
+                <select class="form-select" name="itemCategory" required>
+                  <option value="" disabled selected>Select category</option>
+                  <option value="Electronics">Electronics</option>
+                  <option value="Fashion">Fashion</option>
+                  <option value="Books">Books</option>
+                  <option value="Sports">Sports</option>
+                  <option value="Shoes">Shoes</option>
+                  <option value="Others">Others</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Duration (hours) <span style="color:var(--danger);">*</span></label>
+                <input type="number" class="form-control" name="itemDuration" placeholder="e.g. 24" min="1" max="168" required>
+                <div class="form-text">1 hour to 7 days (168 hrs)</div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Starting Price (Rs.) <span style="color:var(--danger);">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text">Rs.</span>
+                  <input type="number" class="form-control" name="basePrice" placeholder="0" min="1" required>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Buy Now Price (Rs.) <span style="color:var(--text-3);font-size:0.78rem;font-weight:400;">optional</span></label>
+                <div class="input-group">
+                  <span class="input-group-text">Rs.</span>
+                  <input type="number" class="form-control" name="buyNowPrice" placeholder="Instant purchase price" min="1">
+                </div>
+                <div class="form-text">Leave empty to disable Buy Now</div>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Tags <span style="color:var(--text-3);font-size:0.78rem;font-weight:400;">optional</span></label>
+                <input type="text" class="form-control" name="tags" placeholder="wireless, headphones, audio">
+                <div class="form-text">Comma-separated tags</div>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Description <span style="color:var(--danger);">*</span></label>
+                <textarea class="form-control" name="itemDescription" rows="4" required maxlength="1000"
+                  placeholder="Describe your item — condition, specs, reason for selling..."></textarea>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Item Image <span style="color:var(--danger);">*</span></label>
+                <input type="file" class="form-control" name="uploadedImage" accept="image/jpeg,image/png" required
+                  onchange="previewImage(this)">
+                <div class="form-text">JPEG or PNG</div>
+                <img id="imagePreview" style="display:none;margin-top:12px;max-width:100%;max-height:200px;border-radius:8px;border:1px solid var(--glass-border);" alt="Preview">
+              </div>
+
+              <div class="col-12 d-flex gap-3 mt-2">
+                <button type="submit" class="btn btn-primary btn-lg flex-grow-1">
+                  <i class="fas fa-rocket me-2"></i>Launch Auction
+                </button>
+                <a href="/home" class="btn btn-outline-secondary btn-lg">Cancel</a>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+    <footer>&copy; 2026 Bidders Nest</footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/scripts/main.js"></script>
+</body>
+</html>

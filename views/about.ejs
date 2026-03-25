@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('partials/head') %>
+  <title>About — Bidders Nest</title>
+</head>
+<body style="margin-top:70px;">
+  <div class="bg-orbs"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+  <div class="page-wrap">
+    <%- include('partials/navbar') %>
+
+    <main class="container py-4" style="max-width:800px;">
+      <div class="hero-section">
+        <h1 class="hero-title"><i class="fas fa-gavel me-2"></i>Bidders Nest</h1>
+        <p class="hero-subtitle">MEC's next-generation online auction platform — built for competitive bidding, transparency, and fun.</p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-6">
+          <div class="card" style="padding:24px;">
+            <div style="font-size:2rem;margin-bottom:12px;">⚡</div>
+            <h5 style="font-weight:700;">Real-time Bidding</h5>
+            <p style="color:var(--text-2);font-size:0.88rem;">Bids update live via WebSocket — no more page refreshes. Watch the drama unfold in real time.</p>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card" style="padding:24px;">
+            <div style="font-size:2rem;margin-bottom:12px;">🤖</div>
+            <h5 style="font-weight:700;">Auto-Bidding</h5>
+            <p style="color:var(--text-2);font-size:0.88rem;">Set a maximum price and let the system automatically bid for you until you win or hit your limit.</p>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card" style="padding:24px;">
+            <div style="font-size:2rem;margin-bottom:12px;">🏆</div>
+            <h5 style="font-weight:700;">Gamification</h5>
+            <p style="color:var(--text-2);font-size:0.88rem;">Earn badges, build reputation, and compete on the leaderboard. Bidding has never been this competitive.</p>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card" style="padding:24px;">
+            <div style="font-size:2rem;margin-bottom:12px;">🔔</div>
+            <h5 style="font-weight:700;">Smart Notifications</h5>
+            <p style="color:var(--text-2);font-size:0.88rem;">Get instant alerts when you're outbid, when you win, and more — right in the app via Socket.io.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-4" style="padding:28px;text-align:center;">
+        <h4 style="font-weight:800;margin-bottom:8px;">Built for MEC Community</h4>
+        <p style="color:var(--text-2);">Bidders Nest is an exclusive platform for MEC students and faculty. A safe, verified community for buying and selling through fair auctions.</p>
+        <a href="/home" class="btn btn-primary mt-3"><i class="fas fa-arrow-right me-2"></i>Start Bidding</a>
+      </div>
+    </main>
+
+    <footer>&copy; 2026 Bidders Nest — Made with <i class="fas fa-heart" style="color:var(--danger);"></i> for MEC</footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/scripts/main.js"></script>
+</body>
+</html>

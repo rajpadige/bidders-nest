@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('partials/head') %>
+  <title>Leaderboard — Bidders Nest</title>
+</head>
+<body style="margin-top:70px;">
+  <div class="bg-orbs"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+  <div class="page-wrap">
+    <%- include('partials/navbar') %>
+
+    <main class="container py-4" style="max-width:700px;">
+      <div class="section-header mb-4">
+        <div class="section-title"><i class="fas fa-trophy me-2" style="color:var(--gold);"></i><span>Leaderboard</span></div>
+        <a href="/home" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
+      </div>
+
+      <!-- Top 3 Podium -->
+      <% if (topBidders.length >= 3) { %>
+      <div class="row g-3 mb-4 justify-content-center align-items-end">
+        <!-- 2nd place -->
+        <div class="col-4 text-center">
+          <div class="card" style="padding:20px 12px;">
+            <div style="font-size:2rem;margin-bottom:8px;">🥈</div>
+            <div style="font-weight:800;font-size:0.95rem;"><%= topBidders[1].username %></div>
+            <div style="color:var(--text-3);font-size:0.78rem;margin-top:4px;"><%= topBidders[1].totalBids || 0 %> bids</div>
+            <div style="color:var(--success);font-size:0.78rem;"><%= topBidders[1].totalWins || 0 %> wins</div>
+          </div>
+        </div>
+        <!-- 1st place -->
+        <div class="col-4 text-center">
+          <div class="card" style="padding:24px 12px;border-color:rgba(245,158,11,0.4) !important;background:rgba(245,158,11,0.06) !important;box-shadow:0 0 30px rgba(245,158,11,0.15);">
+            <div style="font-size:2.4rem;margin-bottom:8px;">👑</div>
+            <div style="font-weight:900;font-size:1.05rem;" class="gold-text"><%= topBidders[0].username %></div>
+            <div style="color:var(--text-3);font-size:0.78rem;margin-top:4px;"><%= topBidders[0].totalBids || 0 %> bids</div>
+            <div style="color:var(--gold);font-size:0.78rem;"><%= topBidders[0].totalWins || 0 %> wins</div>
+          </div>
+        </div>
+        <!-- 3rd place -->
+        <div class="col-4 text-center">
+          <div class="card" style="padding:18px 12px;">
+            <div style="font-size:2rem;margin-bottom:8px;">🥉</div>
+            <div style="font-weight:800;font-size:0.95rem;"><%= topBidders[2].username %></div>
+            <div style="color:var(--text-3);font-size:0.78rem;margin-top:4px;"><%= topBidders[2].totalBids || 0 %> bids</div>
+            <div style="color:var(--success);font-size:0.78rem;"><%= topBidders[2].totalWins || 0 %> wins</div>
+          </div>
+        </div>
+      </div>
+      <% } %>
+
+      <!-- Full Table -->
+      <div class="card">
+        <div style="padding:16px 20px;border-bottom:1px solid var(--glass-border);font-weight:700;">All Rankings</div>
+        <% if (topBidders.length === 0) { %>
+          <div class="empty-state">
+            <div class="empty-icon">🏆</div>
+            <div class="empty-title">No bidders yet</div>
+            <div class="empty-desc">Start bidding to appear on the leaderboard!</div>
+            <a href="/home" class="btn btn-primary">Explore Auctions</a>
+          </div>
+        <% } else { %>
+          <% topBidders.forEach(function(user, idx) { %>
+            <div class="leaderboard-item" style="<%= user._id.toString() === currentUser._id.toString() ? 'background:rgba(124,58,237,0.06);' : '' %>">
+              <div class="rank-badge rank-<%= idx < 3 ? (idx + 1) : 'other' %>">
+                <%= idx < 3 ? ['🥇','🥈','🥉'][idx] : (idx + 1) %>
+              </div>
+              <div style="flex:1;">
+                <div class="lb-username">
+                  <%= user.username %>
+                  <% if (user._id.toString() === currentUser._id.toString()) { %>
+                    <span style="font-size:0.72rem;color:var(--accent-light);background:rgba(124,58,237,0.15);padding:2px 8px;border-radius:10px;margin-left:6px;">You</span>
+                  <% } %>
+                </div>
+                <div class="lb-stats">
+                  <span><i class="fas fa-gavel me-1"></i><%= user.totalBids || 0 %> bids</span>
+                  &nbsp;&bull;&nbsp;
+                  <span style="color:var(--gold);"><i class="fas fa-trophy me-1"></i><%= user.totalWins || 0 %> wins</span>
+                </div>
+              </div>
+              <% if (idx === 0) { %>
+                <span style="font-size:1.2rem;">👑</span>
+              <% } %>
+            </div>
+          <% }); %>
+        <% } %>
+      </div>
+
+    </main>
+    <footer>&copy; 2026 Bidders Nest</footer>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/scripts/main.js"></script>
+  <script src="/scripts/realtime.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('partials/head') %>
+  <title>Sign Up — Bidders Nest</title>
+</head>
+<body>
+  <div class="bg-orbs"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+  <div class="page-wrap auth-page">
+    <div class="auth-card">
+      <a href="/" class="auth-logo"><i class="fas fa-gavel me-2"></i>Bidders Nest</a>
+      <h2 class="auth-title">Create account</h2>
+      <p class="auth-sub">Join Bidders Nest and start winning auctions</p>
+
+      <% if (errorM && errorM.length > 0) { %>
+        <div class="alert alert-danger auto-dismiss mb-3" role="alert">
+          <i class="fas fa-exclamation-circle me-2"></i><%= errorM %>
+          <button class="btn-close-alert" onclick="this.parentElement.remove();">&times;</button>
+        </div>
+      <% } %>
+
+      <form action="/signup" method="POST">
+        <div class="mb-3">
+          <label class="form-label"><i class="fas fa-user me-1"></i>Username</label>
+          <input type="text" class="form-control" name="username" placeholder="Choose a username" required minlength="2" maxlength="30">
+        </div>
+        <div class="mb-3">
+          <label class="form-label"><i class="fas fa-envelope me-1"></i>MEC Email</label>
+          <input type="email" class="form-control" name="email"
+            placeholder="username123456@mechyd.ac.in"
+            pattern="^[a-z]{1,30}[0-9]{6}@mechyd\.ac\.in$"
+            title="Must be a valid MEC email: letters followed by 6 digits @mechyd.ac.in"
+            required>
+          <div class="form-text">Must be a valid MEC email address</div>
+        </div>
+        <div class="mb-4">
+          <label class="form-label"><i class="fas fa-lock me-1"></i>Password</label>
+          <input type="password" class="form-control" name="password" placeholder="Min 8 characters" minlength="8" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 btn-lg">
+          <i class="fas fa-user-plus me-2"></i>Create Account
+        </button>
+      </form>
+
+      <div class="divider"></div>
+      <p style="text-align:center;font-size:0.88rem;color:var(--text-2);">
+        Already have an account? <a href="/login" style="color:var(--accent-light);text-decoration:none;font-weight:600;">Login</a>
+      </p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/scripts/main.js"></script>
+</body>
+</html>

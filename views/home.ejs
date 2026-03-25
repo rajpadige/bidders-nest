@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('partials/head') %>
+  <title>Bidders Nest — Live Auctions</title>
+</head>
+<body style="margin-top:70px;">
+  <div class="bg-orbs"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+  <div class="page-wrap">
+    <%- include('partials/navbar') %>
+
+    <main class="container-fluid px-4 py-4">
+
+      <!-- Flash Messages -->
+      <% if (signedUp && signedUp.length > 0) { %>
+        <div class="alert alert-success auto-dismiss mb-3"><i class="fas fa-check-circle me-2"></i><%= signedUp %><button class="btn-close-alert" onclick="this.parentElement.remove();">&times;</button></div>
+      <% } %>
+      <% if (startedAuction && startedAuction.length > 0) { %>
+        <div class="alert alert-success auto-dismiss mb-3"><i class="fas fa-gavel me-2"></i><%= startedAuction %><button class="btn-close-alert" onclick="this.parentElement.remove();">&times;</button></div>
+      <% } %>
+
+      <!-- Hero -->
+      <section class="hero-section">
+        <h1 class="hero-title"><i class="fas fa-gavel me-2"></i>Live Auctions</h1>
+        <p class="hero-subtitle">Discover amazing items. Bid smart. Win big.</p>
+        <div class="stats-bar">
+          <div class="stat-item">
+            <span class="stat-value" data-count-to="<%= totalAuctions %>">0</span>
+            <span class="stat-label">Live Auctions</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">Real-time</span>
+            <span class="stat-label">Updates</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">Smart</span>
+            <span class="stat-label">Auto-Bid</span>
+          </div>
+        </div>
+
+        <!-- Quick Action Cards -->
+        <div class="row g-3 mt-2" style="max-width:900px;margin:0 auto;">
+          <div class="col-6 col-md-3">
+            <a href="/startauction" class="card text-center" style="padding:20px 12px;text-decoration:none;">
+              <div style="font-size:1.8rem;margin-bottom:8px;">🔨</div>
+              <div style="font-weight:700;font-size:0.88rem;">Start Auction</div>
+            </a>
+          </div>
+          <div class="col-6 col-md-3">
+            <a href="/manageauctions" class="card text-center" style="padding:20px 12px;text-decoration:none;">
+              <div style="font-size:1.8rem;margin-bottom:8px;">📦</div>
+              <div style="font-weight:700;font-size:0.88rem;">My Auctions</div>
+            </a>
+          </div>
+          <div class="col-6 col-md-3">
+            <a href="/viewbids" class="card text-center" style="padding:20px 12px;text-decoration:none;">
+              <div style="font-size:1.8rem;margin-bottom:8px;">📈</div>
+              <div style="font-weight:700;font-size:0.88rem;">My Bids</div>
+            </a>
+          </div>
+          <div class="col-6 col-md-3">
+            <a href="/leaderboard" class="card text-center" style="padding:20px 12px;text-decoration:none;">
+              <div style="font-size:1.8rem;margin-bottom:8px;">🏆</div>
+              <div style="font-weight:700;font-size:0.88rem;">Leaderboard</div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Filter & Sort Bar -->
+      <div class="section-header mt-4">
+        <div class="section-title">Ongoing Auctions <span>(<%= post.length %>)</span></div>
+        <select class="sort-select form-select" id="sortSelect" style="width:auto;">
+          <option value="newest" <%= sort === 'newest' ? 'selected' : '' %>>Newest First</option>
+          <option value="ending" <%= sort === 'ending' ? 'selected' : '' %>>Ending Soon</option>
+          <option value="price_asc" <%= sort === 'price_asc' ? 'selected' : '' %>>Price: Low to High</option>
+          <option value="price_desc" <%= sort === 'price_desc' ? 'selected' : '' %>>Price: High to Low</option>
+        </select>
+      </div>
+
+      <div class="filter-bar">
+        <span class="filter-chip <%= category === 'all' ? 'active' : '' %>" data-filter-type="category" data-filter-value="all">All</span>
+        <span class="filter-chip <%= category === 'Electronics' ? 'active' : '' %>" data-filter-type="category" data-filter-value="Electronics">Electronics</span>
+        <span class="filter-chip <%= category === 'Fashion' ? 'active' : '' %>" data-filter-type="category" data-filter-value="Fashion">Fashion</span>
+        <span class="filter-chip <%= category === 'Books' ? 'active' : '' %>" data-filter-type="category" data-filter-value="Books">Books</span>
+        <span class="filter-chip <%= category === 'Sports' ? 'active' : '' %>" data-filter-type="category" data-filter-value="Sports">Sports</span>
+        <span class="filter-chip <%= category === 'Shoes' ? 'active' : '' %>" data-filter-type="category" data-filter-value="Shoes">Shoes</span>
+        <span class="filter-chip <%= category === 'Others' ? 'active' : '' %>" data-filter-type="category" data-filter-value="Others">Others</span>
+      </div>
+
+      <!-- Auction Grid -->
+      <% if (post.length === 0) { %>
+        <div class="empty-state">
+          <div class="empty-icon">🔨</div>
+          <div class="empty-title">No auctions found</div>
+          <div class="empty-desc">
+            <% if (search) { %>No auctions match "<%= search %>". Try a different search.
+            <% } else { %>No live auctions right now. Be the first to start one!<% } %>
+          </div>
+          <a href="/startauction" class="btn btn-primary">Start an Auction</a>
+        </div>
+      <% } else { %>
+        <div class="row g-4">
+          <% post.forEach(function(item) {
+            var isWatched = watchlist && watchlist.includes(item._id.toString());
+            var endTime = new Date(item.endOn).getTime();
+            var timeLeft = endTime - Date.now();
+            var isEndingSoon = timeLeft < 3600000 && timeLeft > 0;
+          %>
+          <div class="col-sm-6 col-lg-4 col-xl-3">
+            <div class="card auction-card h-100">
+              <!-- Image -->
+              <div style="position:relative;overflow:hidden;max-height:185px;">
+                <img class="card-img-top" src="/image/<%= item.image %>" alt="<%= item.name %>"
+                  onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 300 185%22><rect fill=%22%231a1a3e%22 width=%22300%22 height=%22185%22/><text x=%22150%22 y=%2292%22 fill=%22%23505070%22 font-size=%2240%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22>🔨</text></svg>'">
+                <div class="img-overlay"></div>
+                <span class="category-badge"><%= item.category %></span>
+                <% if (isEndingSoon) { %>
+                  <span class="live-badge"><div class="live-dot"></div>ENDING SOON</span>
+                <% } else { %>
+                  <span class="live-badge"><div class="live-dot"></div>LIVE</span>
+                <% } %>
+                <button class="watchlist-btn watchlist-toggle <%= isWatched ? 'watched' : '' %>"
+                  data-auction-id="<%= item._id %>"
+                  title="<%= isWatched ? 'Remove from watchlist' : 'Add to watchlist' %>">
+                  <%= isWatched ? '❤️' : '🤍' %>
+                </button>
+              </div>
+
+              <div class="card-body" style="padding:14px;">
+                <div class="auction-name"><%= item.name %></div>
+                <div class="auction-meta mb-2">
+                  <i class="fas fa-users me-1" style="color:var(--text-3);"></i><%= item.participants.length %> bidders
+                  <% if (item.viewCount) { %>&nbsp;&bull;&nbsp;<i class="fas fa-eye me-1" style="color:var(--text-3);"></i><%= item.viewCount %><% } %>
+                  <% if (item.watcherCount) { %>&nbsp;&bull;&nbsp;<i class="fas fa-heart me-1" style="color:var(--text-3);"></i><%= item.watcherCount %><% } %>
+                </div>
+                <div class="auction-price">Rs. <%= item.currentBid.toLocaleString() %></div>
+                <div style="font-size:0.78rem;color:var(--text-3);margin-top:2px;">
+                  Base: Rs. <%= item.basePrice.toLocaleString() %>
+                  <% if (item.buyNowPrice) { %>
+                    &nbsp;&bull;&nbsp;<span style="color:var(--gold);">Buy Now: Rs. <%= item.buyNowPrice.toLocaleString() %></span>
+                  <% } %>
+                </div>
+
+                <!-- Timer -->
+                <div id="timer-<%= item._id %>" class="mt-2"></div>
+              </div>
+
+              <div class="card-footer">
+                <a href="/items/<%= item._id %>" class="btn btn-outline-primary w-100">
+                  <i class="fas fa-gavel me-1"></i>Bid Now
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <script>
+            startCountdown('timer-<%= item._id %>', '<%= item.endOn %>', '<%= item._id %>');
+          </script>
+          <% }); %>
+        </div>
+      <% } %>
+
+    </main>
+
+    <footer>
+      &copy; 2026 Bidders Nest — MEC Online Auction Platform
+    </footer>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/scripts/main.js"></script>
+  <script src="/scripts/realtime.js"></script>
+</body>
+</html>

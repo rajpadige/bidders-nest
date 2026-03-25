@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('partials/head') %>
+  <title>Admin Dashboard — Bidders Nest</title>
+</head>
+<body style="margin-top:70px;">
+  <div class="bg-orbs"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+  <div class="page-wrap">
+    <%- include('partials/navbar') %>
+
+    <main class="container-fluid px-4 py-4">
+      <div class="section-header mb-4">
+        <div class="section-title">
+          <i class="fas fa-shield-alt me-2" style="color:var(--accent-light);"></i>Admin <span>Dashboard</span>
+        </div>
+        <span class="admin-badge badge-admin"><i class="fas fa-lock me-1"></i>Admin Access</span>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid mb-4" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));">
+        <div class="stat-card">
+          <span class="value"><%= auctions.length %></span>
+          <div class="label">Total Auctions</div>
+        </div>
+        <div class="stat-card">
+          <span class="value"><%= auctions.filter(function(a){return a.status!=='FINISHED';}).length %></span>
+          <div class="label">Live Auctions</div>
+        </div>
+        <div class="stat-card">
+          <span class="value"><%= Users.length %></span>
+          <div class="label">Total Users</div>
+        </div>
+        <div class="stat-card">
+          <span class="value"><%= Users.filter(function(u){return !u.flag;}).length %></span>
+          <div class="label">Blocked Users</div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <ul class="nav nav-tabs mb-0" id="adminTabs">
+        <li class="nav-item">
+          <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#auctionsTab">
+            <i class="fas fa-gavel me-1"></i>Auctions (<%= auctions.length %>)
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" data-bs-toggle="tab" data-bs-target="#usersTab">
+            <i class="fas fa-users me-1"></i>Users (<%= Users.length %>)
+          </button>
+        </li>
+      </ul>
+
+      <div class="tab-content">
+        <!-- Auctions Tab -->
+        <div class="tab-pane fade show active" id="auctionsTab">
+          <div class="card" style="border-radius:0 var(--radius) var(--radius) !important;">
+            <div style="overflow-x:auto;">
+              <table class="table mb-0" style="min-width:700px;">
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th>Category</th>
+                    <th>Current Bid</th>
+                    <th>Participants</th>
+                    <th>Status</th>
+                    <th>Ends</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% auctions.forEach(function(auction) { %>
+                  <tr>
+                    <td>
+                      <div style="font-weight:700;color:var(--text-1);">
+                        <a href="/items/<%= auction._id %>" style="color:var(--text-1);text-decoration:none;">
+                          <%= auction.name %>
+                        </a>
+                      </div>
+                    </td>
+                    <td><%= auction.category %></td>
+                    <td style="font-weight:700;color:var(--gold);">Rs. <%= auction.currentBid.toLocaleString() %></td>
+                    <td><%= auction.participants.length %></td>
+                    <td>
+                      <span style="font-size:0.75rem;font-weight:700;padding:3px 10px;border-radius:12px;
+                        background:<%= auction.status === 'FINISHED' ? 'rgba(100,100,100,0.2)' : 'rgba(16,185,129,0.2)' %>;
+                        color:<%= auction.status === 'FINISHED' ? 'var(--text-3)' : 'var(--success)' %>;">
+                        <%= auction.status %>
+                      </span>
+                    </td>
+                    <td style="font-size:0.82rem;color:var(--text-2);">
+                      <%= new Date(auction.endOn).toLocaleDateString() %>
+                    </td>
+                    <td>
+                      <% if (auction.status !== 'FINISHED') { %>
+                        <a href="/adminupdate/<%= auction._id %>" class="btn btn-outline-primary btn-sm">
+                          <i class="fas fa-edit me-1"></i>Edit
+                        </a>
+                      <% } else { %>
+                        <span style="color:var(--text-3);font-size:0.82rem;">Ended</span>
+                      <% } %>
+                    </td>
+                  </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Users Tab -->
+        <div class="tab-pane fade" id="usersTab">
+          <div class="card" style="border-radius:0 var(--radius) var(--radius) !important;">
+            <div style="overflow-x:auto;">
+              <table class="table mb-0" style="min-width:600px;">
+                <thead>
+                  <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% Users.forEach(function(user) { %>
+                  <tr>
+                    <td style="font-weight:700;color:var(--text-1);"><%= user.username %></td>
+                    <td style="color:var(--text-2);font-size:0.88rem;"><%= user.email %></td>
+                    <td>
+                      <span class="admin-badge <%= user.role === 'Admin' ? 'badge-admin' : 'badge-user' %>">
+                        <%= user.role %>
+                      </span>
+                    </td>
+                    <td>
+                      <span class="admin-badge <%= user.flag ? 'badge-active' : 'badge-blocked' %>">
+                        <%= user.flag ? 'Active' : 'Blocked' %>
+                      </span>
+                    </td>
+                    <td>
+                      <form action="/users/<%= user._id %>/<%= user.flag %>" method="POST" style="display:inline;">
+                        <button type="submit" class="btn btn-sm <%= user.flag ? 'btn-danger' : 'btn-success' %>"
+                          onclick="return confirm('<%= user.flag ? 'Block' : 'Unblock' %> this user?')">
+                          <i class="fas fa-<%= user.flag ? 'ban' : 'check' %> me-1"></i>
+                          <%= user.flag ? 'Block' : 'Unblock' %>
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+    <footer>&copy; 2026 Bidders Nest</footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/scripts/main.js"></script>
+</body>
+</html>

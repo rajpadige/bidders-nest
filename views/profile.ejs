@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('partials/head') %>
+  <title>Profile — Bidders Nest</title>
+</head>
+<body style="margin-top:70px;">
+  <div class="bg-orbs"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+  <div class="page-wrap">
+    <%- include('partials/navbar') %>
+
+    <main class="container py-4" style="max-width:860px;">
+      <div class="section-header mb-4">
+        <div class="section-title"><i class="fas fa-user-circle me-2"></i><span>My Profile</span></div>
+        <a href="/home" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
+      </div>
+
+      <!-- Profile Header -->
+      <div class="card mb-4" style="padding:28px;">
+        <div class="d-flex align-items-center gap-4 flex-wrap">
+          <div style="width:72px;height:72px;background:linear-gradient(135deg,var(--accent),var(--accent-light));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:900;color:white;flex-shrink:0;">
+            <%= profileUser.username.charAt(0).toUpperCase() %>
+          </div>
+          <div style="flex:1;">
+            <h2 style="font-weight:900;margin-bottom:4px;"><%= profileUser.username %></h2>
+            <div style="color:var(--text-2);font-size:0.9rem;"><%= profileUser.email %></div>
+            <div style="margin-top:8px;">
+              <span class="admin-badge <%= profileUser.role === 'Admin' ? 'badge-admin' : 'badge-user' %>">
+                <%= profileUser.role %>
+              </span>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:0.78rem;color:var(--text-3);margin-bottom:4px;">REPUTATION</div>
+            <div style="font-size:1.6rem;font-weight:900;color:var(--accent-light);"><%= profileUser.reputation || 0 %></div>
+            <div class="rep-bar" style="width:120px;margin-top:6px;">
+              <div class="rep-fill" style="width:<%= Math.min(100, (profileUser.reputation || 0) / 10) %>%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid mb-4">
+        <div class="stat-card">
+          <span class="value" data-count-to="<%= profileUser.totalBids || 0 %>">0</span>
+          <div class="label">Total Bids</div>
+        </div>
+        <div class="stat-card">
+          <span class="value" data-count-to="<%= profileUser.totalWins || 0 %>">0</span>
+          <div class="label">Auctions Won</div>
+        </div>
+        <div class="stat-card">
+          <span class="value" data-count-to="<%= myAuctions.length %>">0</span>
+          <div class="label">Started</div>
+        </div>
+        <div class="stat-card">
+          <span class="value">Rs.<%= (profileUser.totalSpent || 0).toLocaleString() %></span>
+          <div class="label">Total Spent</div>
+        </div>
+      </div>
+
+      <!-- Badges -->
+      <div class="card mb-4" style="padding:24px;">
+        <div style="font-weight:700;margin-bottom:16px;"><i class="fas fa-medal me-2" style="color:var(--gold);"></i>Badges &amp; Achievements</div>
+        <div class="badge-grid">
+          <% badges.forEach(function(badge) { %>
+            <div class="user-badge <%= badge.condition ? 'earned' : 'locked' %>" title="<%= badge.desc %>">
+              <i class="fas fa-<%= badge.icon %>" style="<%= badge.condition ? 'color:var(--gold);' : '' %>"></i>
+              <span><%= badge.name %></span>
+              <% if (!badge.condition) { %><i class="fas fa-lock" style="font-size:0.7rem;color:var(--text-3);margin-left:auto;"></i><% } %>
+            </div>
+          <% }); %>
+        </div>
+      </div>
+
+      <!-- Recent Bids -->
+      <div class="row g-4">
+        <div class="col-md-6">
+          <div class="card" style="padding:20px;">
+            <div style="font-weight:700;margin-bottom:16px;"><i class="fas fa-gavel me-2" style="color:var(--accent-light);"></i>My Auctions (<%= myAuctions.length %>)</div>
+            <% if (myAuctions.length === 0) { %>
+              <div style="color:var(--text-3);font-size:0.85rem;text-align:center;padding:20px;">No auctions started yet</div>
+            <% } else { %>
+              <% myAuctions.slice(0,5).forEach(function(a) { %>
+                <a href="/items/<%= a._id %>" style="display:block;padding:10px 0;border-bottom:1px solid var(--glass-border);text-decoration:none;">
+                  <div style="font-weight:600;color:var(--text-1);font-size:0.9rem;"><%= a.name %></div>
+                  <div style="font-size:0.78rem;color:var(--text-2);margin-top:2px;">
+                    <span class="<%= a.status === 'FINISHED' ? '' : '' %>" style="color:<%= a.status === 'FINISHED' ? 'var(--text-3)' : 'var(--success)' %>;">
+                      <%= a.status %>
+                    </span>
+                    &nbsp;&bull;&nbsp; Rs. <%= a.currentBid.toLocaleString() %>
+                  </div>
+                </a>
+              <% }); %>
+            <% } %>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card" style="padding:20px;">
+            <div style="font-weight:700;margin-bottom:16px;"><i class="fas fa-hand-paper me-2" style="color:var(--accent-light);"></i>Active Bids (<%= myBids.length %>)</div>
+            <% if (myBids.length === 0) { %>
+              <div style="color:var(--text-3);font-size:0.85rem;text-align:center;padding:20px;">No bids placed yet</div>
+            <% } else { %>
+              <% myBids.slice(0,5).forEach(function(a) { %>
+                <a href="/items/<%= a._id %>" style="display:block;padding:10px 0;border-bottom:1px solid var(--glass-border);text-decoration:none;">
+                  <div style="font-weight:600;color:var(--text-1);font-size:0.9rem;"><%= a.name %></div>
+                  <div style="font-size:0.78rem;color:var(--text-2);margin-top:2px;">
+                    Current: <strong style="color:var(--gold);">Rs. <%= a.currentBid.toLocaleString() %></strong>
+                    <% if (a.currentBidder && a.currentBidder.contact === profileUser.email) { %>
+                      &nbsp;<span style="color:var(--success);">Winning!</span>
+                    <% } else if (a.status === 'FINISHED' && a.currentBidder && a.currentBidder.contact === profileUser.email) { %>
+                      &nbsp;<span style="color:var(--gold);">Won!</span>
+                    <% } %>
+                  </div>
+                </a>
+              <% }); %>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+    </main>
+    <footer>&copy; 2026 Bidders Nest</footer>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/scripts/main.js"></script>
+  <script src="/scripts/realtime.js"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('partials/head') %>
+  <title>Notifications — Bidders Nest</title>
+</head>
+<body style="margin-top:70px;">
+  <div class="bg-orbs"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+  <div class="page-wrap">
+    <%- include('partials/navbar') %>
+
+    <main class="container py-4" style="max-width:680px;">
+      <div class="section-header mb-4">
+        <div class="section-title"><i class="fas fa-bell me-2"></i><span>Notifications</span></div>
+        <a href="/home" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
+      </div>
+
+      <div class="card">
+        <% if (!notifications || notifications.length === 0) { %>
+          <div class="empty-state">
+            <div class="empty-icon">🔔</div>
+            <div class="empty-title">No notifications</div>
+            <div class="empty-desc">You're all caught up! Notifications about bids, wins, and auctions will appear here.</div>
+            <a href="/home" class="btn btn-primary">Explore Auctions</a>
+          </div>
+        <% } else { %>
+          <% var icons = { outbid: '💸', won: '🏆', info: 'ℹ️', ending_soon: '⏰' }; %>
+          <% notifications.forEach(function(notif, i) { %>
+            <div class="notif-item" style="padding:16px 20px;">
+              <span class="notif-icon" style="font-size:1.3rem;">
+                <%= icons[notif.type] || 'ℹ️' %>
+              </span>
+              <div style="flex:1;">
+                <div class="notif-text" style="font-size:0.9rem;color:var(--text-1);"><%= notif.message %></div>
+                <div class="notif-time" style="margin-top:4px;">
+                  <% if (notif.time) { %>
+                    <%= new Date(notif.time).toLocaleString() %>
+                  <% } %>
+                  <% if (notif.auctionId) { %>
+                    &nbsp;&bull;&nbsp;
+                    <a href="/items/<%= notif.auctionId %>" style="color:var(--accent-light);text-decoration:none;font-size:0.78rem;">View Auction</a>
+                  <% } %>
+                </div>
+              </div>
+              <span style="font-size:0.72rem;color:var(--success);padding:2px 8px;background:rgba(16,185,129,0.1);border-radius:10px;">read</span>
+            </div>
+          <% }); %>
+        <% } %>
+      </div>
+
+    </main>
+    <footer>&copy; 2026 Bidders Nest</footer>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/scripts/main.js"></script>
+  <script src="/scripts/realtime.js"></script>
+</body>
+</html>
